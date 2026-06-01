@@ -14,6 +14,8 @@ export STRIP=llvm-strip
 
 DEFCONFIG="OPPO-A72_docker_lxc_kvm_defconfig"
 
+# 下面的环境变量在这应该无效
+
 KERNEL_KSU=no
 
 # 关闭驱动签名
