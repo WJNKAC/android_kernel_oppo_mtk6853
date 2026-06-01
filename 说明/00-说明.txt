@@ -1,0 +1,5 @@
+## 两次引入问题
+
+drivers/media/platform/mtk-vcu/Makefile
+
+删除第七行末尾
