@@ -1,0 +1,26 @@
+From: Alexander Graf <graf@amazon.com>
+Subject: KVM: arm64: vgic-v3: default outer cacheability to SameAsInner
+
+来源：酷安帖子 https://www.coolapk.com/feed/72122616 (window-cachability-fix.patch)
+上游：https://lore.kernel.org/r/20200701140206.8664-1-graf@...
+作用：修复 Windows on ARM 在 kernel-irqchip=on (vgicv3 + ITS) 下无法启动。
+      PENDBASER/PROPBASER 的 outer cacheability 默认 nC，Windows 只接受
+      SameAsInner 或 RaWaWb；把无法满足的请求默认改为 SameAsInner。
+
+路径相对：src/4.14.186/
+---
+ virt/kvm/arm/vgic/vgic-mmio-v3.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/virt/kvm/arm/vgic/vgic-mmio-v3.c b/virt/kvm/arm/vgic/vgic-mmio-v3.c
+--- a/virt/kvm/arm/vgic/vgic-mmio-v3.c
++++ b/virt/kvm/arm/vgic/vgic-mmio-v3.c
+@@ -289,7 +289,7 @@ u64 vgic_sanitise_outer_cacheability(u64 field)
+ 	case GIC_BASER_CACHE_SameAsInner:
+ 	case GIC_BASER_CACHE_nC:
+ 		return field;
+ 	default:
+-		return GIC_BASER_CACHE_nC;
++		return GIC_BASER_CACHE_SameAsInner;
+ 	}
+ }

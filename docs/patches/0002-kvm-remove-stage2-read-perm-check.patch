@@ -1,0 +1,31 @@
+From: Marc Zyngier <maz@kernel.org>
+Subject: KVM: arm64: Remove stage-2 read permission fault check
+
+来源：酷安帖子 https://www.coolapk.com/feed/72122616
+上游：对照 upstream commit e9c7a1e1a (KVM: arm64: Remove stage 2 read fault check)
+作用：修复嵌套虚拟化下虚拟机不定时崩溃。user_mem_abort() 里对
+      "unexpected L2 read permission error" 的检查过于严格：L1 把 write-only
+      映射升级为 read-write 且未 flush TLB 时，会在 stage-2 产生真实的读 fault，
+      该检查却判为致命并 return -EFAULT，导致 L2 崩溃。直接删除该检查。
+
+注：帖子里的 diff 用 fault_is_perm/exec_fault 变量，这份 4.14 源码对应的是
+    fault_status == FSC_PERM && !write_fault，已按实际代码适配。
+
+路径相对：src/4.14.186/
+---
+ virt/kvm/arm/mmu.c | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/virt/kvm/arm/mmu.c b/virt/kvm/arm/mmu.c
+--- a/virt/kvm/arm/mmu.c
++++ b/virt/kvm/arm/mmu.c
+@@ -1323,10 +1323,6 @@ static int user_mem_abort(struct kvm_vcpu *vcpu, phys_addr_t fault_ipa,
+ 	unsigned long flags = 0;
+ 
+ 	write_fault = kvm_is_write_fault(vcpu);
+-	if (fault_status == FSC_PERM && !write_fault) {
+-		kvm_err("Unexpected L2 read permission error\n");
+-		return -EFAULT;
+-	}
+ 
+ 	/* Let's check if we will get back a huge page backed by hugetlbfs */
